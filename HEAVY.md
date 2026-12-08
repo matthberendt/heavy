@@ -10,6 +10,7 @@ openGym does still works. The original README, docs and licence are unchanged.
 - [Pull to refresh](#pull-to-refresh)
 - [Installing on the iPhone](#installing-on-the-iphone)
 - [Keeping up with openGym](#keeping-up-with-opengym)
+- [GitHub Actions](#github-actions)
 - [Licence](#licence)
 
 ## What is different
@@ -109,8 +110,14 @@ the dumbbell.
 
 ## Keeping up with openGym
 
-This repository's `main` is Heavy. The original project is the `upstream` remote. To bring in a
-new openGym release:
+This repository's `main` is Heavy, built on openGym's history. To bring in a new openGym release,
+add openGym as a second remote once:
+
+```bash
+git remote add upstream https://github.com/DuarteSantos8/openGym.git
+```
+
+Then fetch and merge:
 
 ```bash
 git fetch upstream --tags
@@ -129,6 +136,12 @@ cd frontend && npm test
 
 A handful of tests already failed before Heavy's changes and still do: two app icon checks in
 `scripts/app-icons.test.mjs` and five search rows in `src/views/settings-pages.test.jsx`.
+
+## GitHub Actions
+
+GitHub Actions are switched off in this repository. openGym's workflows build Docker images, deploy
+a demo and compile on Mac runners, which would use this account's minutes for nothing. Turn them
+back on in Settings, then Actions, if you want them.
 
 ## Licence
 
