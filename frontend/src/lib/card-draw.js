@@ -68,6 +68,11 @@ export function cardPalette(style, acc = BRAND.green) {
 const MARK = [[-176, -14, 352, 28], [-176, -57, 36, 114], [-125, -87, 47, 174], [78, -87, 47, 174], [140, -57, 36, 114]]
 export const MARK_ASPECT = 352 / 174
 export const BRAND = { green: '#a3e635', ink: '#0c0e12', light: '#eef1f6', dark: '#12151b' }
+/** A black-and-white theme (apple.css sets --og-mono: 1) wants the cards in ink too: the logo
+ *  and the flame drop their colour. Off wherever the variable is not set, tests included. */
+export function monoCards() {
+  try { return getComputedStyle(document.documentElement).getPropertyValue('--og-mono').trim() === '1' } catch (e) { return false }
+}
 
 /** The logo mark, `h` high, its left edge at x, centred on y. */
 export function drawMark(ctx, x, y, h, color = BRAND.green) {
@@ -132,12 +137,13 @@ export function drawBrand(ctx, { x, y, width, colors, family, size = 40, badge: 
     ctx.fill()
     lx = x + padX
   }
-  drawMark(ctx, lx, y - size * 0.36, markH, BRAND.green)
+  const green = monoCards() ? (onDark ? '#ffffff' : '#000000') : BRAND.green
+  drawMark(ctx, lx, y - size * 0.36, markH, green)
   let tx = lx + markH * MARK_ASPECT + gap
   ctx.fillStyle = onDark ? BRAND.light : BRAND.dark
   ctx.fillText('open', tx, y)
   tx += ctx.measureText('open').width
-  ctx.fillStyle = BRAND.green
+  ctx.fillStyle = green
   ctx.fillText('Gym', tx, y)
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
   ctx.font = `600 ${Math.round(size * 0.72)}px ${family}`

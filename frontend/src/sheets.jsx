@@ -3409,6 +3409,33 @@ export function importPlanFile(f, onRead) {
 
 export const planImportSheet = bundle => ui().openSheet(close => <PlanImport bundle={bundle} close={close} />)
 
+/* Plan › Routine from a photo: the picture goes to the AI provider this phone's Coach uses
+   (lib/plan-photo-ai.ts), and what it read comes back through the same import sheet as a plan
+   file, with the routines listed so you can check them before anything is added. */
+export async function importPlanPhoto(f) {
+  if (!f) return
+  const ai = await import('./lib/plan-photo-ai.ts')
+  if (!await ai.photoProvider()) {
+    ui().toast(t('Reading a photo needs the Coach set up with an AI provider. Google Gemini has a free key.'), { action: t('Set up'), onAction: () => nav('/coach/setup') })
+    return
+  }
+  try { const { ensureAiConsent } = await import('./lib/coach-api.js'); await ensureAiConsent() } catch (e) { if (!e?.quiet) toast(e?.message || t('Okay, nothing was sent.')); return }
+  ui().toast(t('Reading the photo…'), { ms: 120000 })
+  try {
+    const { mime, data } = await ai.shrinkPhoto(f)
+    const text = await ai.readPlanPhoto(mime, data)
+    const { photoBundle } = await import('./lib/plan-photo.ts')
+    const bundle = photoBundle(text, { unit: S().unit === 'lb' ? 'lb' : 'kg', customEx: S().customEx || [] })
+    ui().dismissToast()
+    if (!bundle) { toast(t('No exercises found in that photo. Try a sharper one, straight on.')); return }
+    planImportSheet(bundle)
+  } catch (e) {
+    toast(e?.code === 'no-key' ? t('Add your API key in Coach setup first.')
+      : e?.code === 'image' ? t('Couldn’t open that image.')
+      : t('Couldn’t read the photo: {0}', e?.message || ''))
+  }
+}
+
 function PlanImport({ bundle, close }) {
   const [schedule, setSchedule] = useState(false)
   const apply = () => {
@@ -3429,6 +3456,19 @@ function PlanImport({ bundle, close }) {
       {bundle.programmes?.length > 0 ? ' · ' + tn('{0} programme', '{0} programmes', bundle.programmes.length) : ''}
     </div>
     <div className="dim small" style={{ marginBottom: 14, lineHeight: 1.4 }}>{t('These are added as new routines. Nothing you already have is touched.')}</div>
+    {bundle.fromPhoto && <div className="photo-plan">
+      {bundle.routines.map(r => <div key={r.id} className="photo-plan-r">
+        <div className="tt">{r.name}</div>
+        {r.ex.map((e, i) => {
+          const own = bundle.customEx.find(c => c.id === e.id)
+          return <div key={i} className="row between small">
+            {own ? <span>{own.n}</span> : <span className={exerciseNameClass(EXIDX[e.id])}>{exerciseNameFor(EXIDX[e.id])}</span>}
+            <span className="dim">{exLine(e, bundle.unit)}</span>
+          </div>
+        })}
+      </div>)}
+      {bundle.newNames.length > 0 && <div className="dim small" style={{ lineHeight: 1.4 }}>{t('Not in the library, added as your own exercises: {0}', bundle.newNames.join(', '))}</div>}
+    </div>}
     {bundle.dropped > 0 && <div className="small" style={{ color: 'var(--gold-ink)', marginBottom: 14, lineHeight: 1.4 }}>
       {t(bundle.dropped === 1
         ? '{0} exercise in the file isn’t in your library and was left out.'

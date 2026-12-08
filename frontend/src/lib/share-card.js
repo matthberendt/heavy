@@ -18,7 +18,7 @@ import { sanitizeHr } from './heart-rate.js'
 import { viewEntry, exUnitOf } from './ex-unit.js'
 import { fmtDur, fmtNum, fmtVol, capWords } from './format.js'
 import { t, tn, exerciseNameClass } from './i18n-core.js'
-import { parseColor, mixColor, drawBrand, roundRect, BRAND, accTextOnLight } from './card-draw.js'
+import { parseColor, mixColor, drawBrand, roundRect, BRAND, accTextOnLight, monoCards } from './card-draw.js'
 import { isoRun } from './bidi.js'
 import { workoutCardModel, wrapText, fitSize, mapColors, drawView, drawIcon, TROPHY, FLAME, FLAME_COLOR, CARD_FONT } from './workout-card.js'
 
@@ -742,10 +742,10 @@ export function drawShareCard(ctx, layout, colors, { map = null, photo = null, f
         withShadow(ctx, colors, () => drawIcon(ctx, TROPHY, { ...item, color: colors.accText || colors.acc, width: 1.9 }))
         break
       case 'heart':
-        withShadow(ctx, colors, () => drawIcon(ctx, HEART, { ...item, color: colors.onAccent ? colors.label : '#ff375f', fill: true }))
+        withShadow(ctx, colors, () => drawIcon(ctx, HEART, { ...item, color: colors.onAccent || monoCards() ? colors.label : '#ff375f', fill: true }))
         break
       case 'flame':
-        withShadow(ctx, colors, () => drawIcon(ctx, FLAME, { ...item, color: colors.onAccent ? colors.label : FLAME_COLOR, fill: true }))
+        withShadow(ctx, colors, () => drawIcon(ctx, FLAME, { ...item, color: colors.onAccent || monoCards() ? colors.label : FLAME_COLOR, fill: true }))
         break
       case 'brand':
         // The badge is solid: no sticker shadow under the lockup, it would read as a smudge.

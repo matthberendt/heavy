@@ -66,6 +66,7 @@ import SyncBanner from './components/SyncBanner.jsx'
 import RestTimer from './components/RestTimer.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
 import { SeasonalLayer } from './components/Seasonal.jsx'
+import PullToRefresh from './components/PullToRefresh.jsx'
 import { WrappedLayer } from './components/WrappedEntry.jsx'
 import { openDeviceLinkRedeem } from './components/Passkeys.jsx'
 import { useAnimPacksBoot, useAnimOffer } from './components/Animations.jsx'
@@ -479,6 +480,8 @@ function Shell() {
       {authed && !needsMobileOnboarding && !permSteps && <SeasonalLayer hidden={inWorkout || loc.pathname === '/workout'} />}
       {/* Your year in openGym (components/WrappedEntry.jsx): nothing loaded until it is opened. */}
       {authed && isOn(S, 'motivation') && <WrappedLayer ready={setupDone} />}
+      {/* Pull down from the top of a screen to read Health, a paired server and the day again. */}
+      <PullToRefresh onRefresh={refreshAll} disabled={!setupDone || inWorkout || loc.pathname === '/workout'} />
     </>
   )
 }
@@ -509,6 +512,17 @@ function Page({ loc, render, under = false, scrollY = 0, motion = 'fade' }) {
       <ErrorBoundary>{render(loc)}</ErrorBoundary>
     </div>
   </div>
+}
+
+/* What pull to refresh reads again. A server sync only when one is paired (syncNow is a no-op on
+   a phone that keeps everything to itself); Apple Health on the phones; and a store touch, so a
+   screen left open since yesterday redraws with today's date. */
+async function refreshAll() {
+  const st = useStore.getState()
+  const jobs = [st.user ? st.syncNow() : null]
+  if (MOBILE) jobs.push(import('./lib/health-sync.js').then(h => { h.syncHealth(st.S).catch(() => {}); return h.readHealth(() => useStore.getState().S, { force: true }) }))
+  await Promise.allSettled(jobs)
+  useStore.setState(s => ({ S: { ...s.S } }))
 }
 
 export default function App() {

@@ -16,7 +16,7 @@ import { MUSCLES, INERT, levelsOf, loadOfWorkouts } from './muscles.js'
 import { regionLevel } from './body-geometry-level.js'
 import { fmtDate, fmtDur, fmtNum, fmtVol, capWords } from './format.js'
 import { t, exerciseNameClass } from './i18n-core.js'
-import { parseColor, mixColor, FORMATS, drawBrand, roundRect } from './card-draw.js'
+import { parseColor, mixColor, FORMATS, drawBrand, roundRect, monoCards } from './card-draw.js'
 import { isoRun } from './bidi.js'
 
 export const CARD_WIDTH = 1080
@@ -403,7 +403,7 @@ export function drawWorkoutCard(ctx, layout, colors, map = null, family = CARD_F
     } else if (item.kind === 'trophy' || (item.kind === 'statIcon' && item.icon === 'trophy')) {
       drawIcon(ctx, TROPHY, { ...item, color: colors.accText || colors.acc })
     } else if (item.kind === 'flame') {
-      drawIcon(ctx, FLAME, { ...item, color: FLAME_COLOR, fill: true })
+      drawIcon(ctx, FLAME, { ...item, color: monoCards() ? colors.label : FLAME_COLOR, fill: true })
     } else if (item.kind === 'sep') {
       ctx.fillStyle = colors.sep || colors.tile
       ctx.fillRect(item.x, item.y, item.w, 2)

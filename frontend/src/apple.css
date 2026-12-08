@@ -1,0 +1,594 @@
+/* ============================================================================
+   openGym — Mono Glass
+   ----------------------------------------------------------------------------
+   Loaded after index.css (main.jsx). A black-and-white theme in the iOS 26 language:
+
+   1. TWO INKS. White on black (black on white in the light theme). The accent, the done tick and
+      the running workout are all the ink colour; a chosen accent is overruled, so nothing on the
+      chrome turns a colour. Charts keep their series colours, where colour carries meaning.
+   2. GLASS. What floats (the tab bar, a sheet, the rest timer, a toast, a dialog) is a blurred,
+      translucent layer with a bright rim and a highlight on its top edge. Cards and rows are a
+      cheaper glass: translucent with the same rim, but no blur, since dozens of blurred cards
+      cost a phone far more than three floating bars do.
+   3. SOMETHING FOR THE GLASS TO BEND. Two faint fixed glows sit behind the page; on plain black,
+      glass has nothing to show.
+   4. CAPSULES AND CIRCLES. Buttons, segments, chips and small actions are pills; the tab bar and
+      sheets float off the screen's edges with large corners.
+
+   Every rule here can be dropped by removing the import: nothing in index.css depends on it.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- inks ---- */
+/* !important: a custom accent is set inline on <html> by lib/accent.js, and Mono Glass wins over it. */
+:root{
+  --acc:#ffffff !important; --acc-2:#d1d1d6 !important; --on-acc:#000000 !important; --acc-ink:#ffffff !important;
+  --acc-soft:rgba(255,255,255,.12) !important; --acc-line:rgba(255,255,255,.40) !important;
+  --knob-ring:rgba(0,0,0,.28) !important;
+  --green:#ffffff !important; --on-green:#000000 !important; --green-ink:#ffffff !important; --win-ink:#ffffff !important;
+  --orange:#ffffff !important; --orange-ink:#ffffff !important;
+
+  --bg:#000000; --bg-el:#0a0a0b;
+  --surface:#151516; --surface-2:#242426; --surface-3:#323235;
+  --surface-raised:#1c1c1e;
+  --press-fill:rgba(255,255,255,.08);
+
+  --r-card:24px; --r-lg:20px; --r-xl:28px; --r-sheet:38px;
+
+  /* glass: floating layers */
+  --glass:rgba(40,40,42,.5);
+  --glass-strong:rgba(32,32,34,.72);
+  --glass-rim:rgba(255,255,255,.2);
+  --glass-hi:rgba(255,255,255,.17);
+  --glass-blur:saturate(180%) blur(26px);
+  --glass-shadow:0 14px 40px -12px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.2);
+  --glass-pill:rgba(255,255,255,.15);
+  /* glass: content (no blur) */
+  --pane:rgba(255,255,255,.065);
+  --pane-rim:rgba(255,255,255,.12);
+  --pane-hi:rgba(255,255,255,.09);
+  --chip:rgba(255,255,255,.1);
+  --glow:rgba(255,255,255,.13);
+}
+:root[data-theme="light"]{
+  --acc:#000000 !important; --acc-2:#3a3a3c !important; --on-acc:#ffffff !important; --acc-ink:#000000 !important;
+  --acc-soft:rgba(0,0,0,.07) !important; --acc-line:rgba(0,0,0,.30) !important;
+  --green:#000000 !important; --on-green:#ffffff !important; --green-ink:#000000 !important; --win-ink:#000000 !important;
+  --orange:#000000 !important; --orange-ink:#000000 !important;
+
+  --bg:#f2f2f4; --bg-el:#f7f7f8;
+  --surface:#ffffff; --surface-2:#e9e9ec; --surface-3:#dedee2;
+  --press-fill:rgba(0,0,0,.05);
+
+  --glass:rgba(255,255,255,.62);
+  --glass-strong:rgba(255,255,255,.8);
+  --glass-rim:rgba(255,255,255,.85);
+  --glass-hi:rgba(255,255,255,.9);
+  --glass-shadow:0 12px 34px -12px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.06);
+  --glass-pill:rgba(0,0,0,.07);
+  --pane:rgba(255,255,255,.72);
+  --pane-rim:rgba(0,0,0,.06);
+  --pane-hi:rgba(255,255,255,.9);
+  --chip:rgba(0,0,0,.06);
+  --glow:rgba(0,0,0,.06);
+}
+
+/* ------------------------------------------------- the light behind it ---- */
+html{background:var(--bg)}
+body{background:transparent}
+body::after{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(circle at 0% 22%,var(--glow),transparent 46%),
+    radial-gradient(circle at 100% 74%,var(--glow),transparent 44%);
+}
+
+/* ----------------------------------------------------- content glass ---- */
+.card,.sect-b{
+  background:var(--pane);
+  box-shadow:inset 0 0 0 var(--hair) var(--pane-rim),inset 0 1px 0 var(--pane-hi);
+}
+.item{background:var(--pane)}
+.list:not(.ex-grid):not(:has(>:not(.item))){box-shadow:inset 0 0 0 var(--hair) var(--pane-rim),inset 0 1px 0 var(--pane-hi)}
+.list.ex-grid>.item,.list:has(>:not(.item))>.item{box-shadow:inset 0 0 0 var(--hair) var(--pane-rim)}
+/* a coloured settings tile becomes a glass chip with the ink glyph */
+.lrow-i{background:var(--chip) !important;color:var(--label) !important;box-shadow:inset 0 0 0 var(--hair) var(--pane-rim)}
+.iconbtn{background:var(--chip);box-shadow:inset 0 0 0 var(--hair) var(--pane-rim),inset 0 1px 0 var(--pane-hi)}
+
+/* ------------------------------------------------------------ tab bar ---- */
+@media (max-width:999px){
+  #tabbar{inset-inline-start:14px;inset-inline-end:14px;bottom:max(calc(var(--sab) - 12px),10px)}
+  /* The page scrolls under a floating bar: clear its top, not the old docked height */
+  #app{padding-bottom:calc(96px + var(--sab))}
+  body:not(.no-tabbar) #timer{bottom:calc(max(calc(var(--sab) - 12px),10px) + 76px)}
+  /* The workout screen's rest bar floats over the home indicator like the tab bar does */
+  body.no-tabbar #timer{
+    inset-inline-start:10px;inset-inline-end:10px;bottom:max(calc(var(--sab) - 12px),10px);
+    border-radius:var(--r-xl);padding:12px 12px 10px;
+    box-shadow:inset 0 0 0 var(--hair) var(--glass-rim),inset 0 1px 0 var(--glass-hi),var(--glass-shadow);
+  }
+  body.no-tabbar #timer.working,body.no-tabbar #timer.countin{
+    box-shadow:inset 0 0 0 1.5px var(--label),inset 0 1px 0 var(--glass-hi),var(--glass-shadow);
+  }
+}
+#tabbar{
+  align-items:center;gap:2px;
+  padding:5px;border-radius:999px;border-top:0;
+  background:var(--glass);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 0 0 var(--hair) var(--glass-rim),inset 0 1px 0 var(--glass-hi),var(--glass-shadow);
+}
+:root[data-theme="light"] #tabbar{background:var(--glass)}
+#tabbar button{
+  padding:6px 0 5px;gap:2px;border-radius:999px;font-size:.625rem;font-weight:600;
+  color:var(--label-2);
+  transition:color var(--fast),background var(--med) var(--ease),transform var(--fast) var(--ease);
+}
+#tabbar button .icn{font-size:1.4375rem;color:inherit}
+#tabbar button:active{transform:scale(.94)}
+#tabbar button.on{background:var(--glass-pill);box-shadow:inset 0 1px 0 var(--glass-hi);color:var(--label)}
+/* Start: an ink circle inside the bar, no longer a disc pushed out over the page */
+#tabbar button.start{margin-top:0;background:none;box-shadow:none}
+#tabbar button.start .cir{
+  width:40px;height:40px;background:var(--label);color:var(--bg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px -4px rgba(0,0,0,.6);
+}
+#tabbar button.start .cir .icn{font-size:1.25rem;color:inherit}
+#tabbar button.start:not(.rec)>span:not(.cir):not(.tab-time){
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+/* a workout running: the disc stays ink, a ring around it says so, the clock reads under it */
+#tabbar button.start.rec .cir{background:var(--label);color:var(--bg);box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--label)}
+#tabbar button.start.rec .cir::after{border-color:var(--label)}
+#tabbar button.start.rec span{color:var(--label)}
+
+/* ------------------------------------------------------------- sheets ---- */
+.sheet{
+  background:var(--glass-strong);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 0 0 var(--hair) var(--glass-rim),inset 0 1px 0 var(--glass-hi),0 -10px 50px -10px rgba(0,0,0,.7);
+}
+:root[data-theme="light"] .sheet{background:var(--glass-strong)}
+@media (max-width:999px){
+  .sheet{
+    inset-inline-start:8px;inset-inline-end:8px;bottom:8px;
+    border-radius:var(--r-sheet);
+    padding-bottom:calc(20px + max(var(--sab) - 8px,0px));
+  }
+  :root[data-native-kb] .sheet{bottom:max(var(--picker-keyboard-bottom,0px),calc(var(--native-kb,0px) + 8px),8px)}
+  @keyframes sheetup{from{transform:translateY(calc(100% + 8px))}to{transform:none}}
+}
+.sheet .grab{width:38px;height:5px;margin:4px auto 14px}
+.sheet h3{font-weight:800;letter-spacing:-.03em}
+.sheet .card,.sheet .sect-b,.sheet .item{background:var(--chip)}
+
+/* --------------------------------------------- other floating surfaces ---- */
+#timer,#toast,.center{
+  background:var(--glass-strong);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 0 0 var(--hair) var(--glass-rim),inset 0 1px 0 var(--glass-hi),var(--glass-shadow);
+}
+#timer{border-radius:var(--r-xl)}
+.center{border-radius:var(--r-xl)}
+
+/* No blur available, or Reduce Transparency: solid surfaces, as index.css does for its own glass */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #tabbar,.sheet,#timer,#toast,.center{background:var(--surface-raised)}
+}
+@media (prefers-reduced-transparency:reduce){
+  #tabbar,.sheet,#timer,#toast,.center{background:var(--surface-raised);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .card,.sect-b,.item{background:var(--surface)}
+  body::after{display:none}
+}
+
+/* ----------------------------------------------------- capsule controls ---- */
+.btn,.btn.sm,.btn.xs{border-radius:999px}
+.btn:not(.primary):not(.ghost):not(.plain):not(.danger):not(.tinted){background:var(--chip);box-shadow:inset 0 0 0 var(--hair) var(--pane-rim),inset 0 1px 0 var(--pane-hi)}
+.btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.chip:not(.on){background:var(--chip);box-shadow:inset 0 0 0 var(--hair) var(--pane-rim)}
+.seg{border-radius:999px;padding:3px}
+.seg-sel{top:3px;bottom:3px;inset-inline-start:3px;width:calc((100% - 6px)/var(--n));border-radius:999px}
+:root:not([data-theme="light"]) .seg-sel{background:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 8px rgba(0,0,0,.3)}
+
+/* ---------------------------------------------------- inset-grouped list ---- */
+/* A list made only of rows reads as one block: no gaps, the outer corners rounded, a hairline
+   between rows. Grids and mixed lists keep tiles. */
+.list:not(.ex-grid):not(:has(>:not(.item))){gap:0;border-radius:var(--r-card);overflow:hidden}
+.list:not(.ex-grid):not(:has(>:not(.item)))>.item{border-radius:0;position:relative}
+.list:not(.ex-grid):not(:has(>:not(.item)))>.item+.item{
+  background-image:linear-gradient(var(--sep),var(--sep));
+  background-size:calc(100% - 12px) var(--hair);background-repeat:no-repeat;
+  background-position:right top;
+}
+[dir="rtl"] .list:not(.ex-grid):not(:has(>:not(.item)))>.item+.item{background-position:left top}
+.sect-b{border-radius:var(--r-card)}
+
+/* ------------------------------------------------------------ titles ---- */
+.hdr h1{font-weight:800;letter-spacing:-.035em}
+.card h2,.card-head-title{font-weight:700}
+
+/* ------------------------------------------------------------ workout ---- */
+/* The exercise cards are a stack (the next ones wait under the current one), so these stay solid:
+   see-through cards would show the stack through the one in front. */
+.workout-swipe-stack .card{background:var(--surface)}
+:root:not([data-theme="light"]) .workout-swipe-stack .card{background:#121213}
+/* a done set's tick is the solid ink circle at full strength */
+.setrow.done>.chk.on{opacity:1}
+
+/* ======================================================================
+   Christmas in Mono Glass: silver and frost, no colour.
+   seasonal/christmas.css loads after this file, so every rule here is one
+   step more specific (html:root …) rather than !important.
+   ====================================================================== */
+html:root[data-season="christmas"]{
+  --xm-red:#fff; --xm-red-2:#aeaeb2;
+  --xm-green:#8e8e93; --xm-green-2:#5a5a5e;
+  --xm-gold:#f5f5f7; --xm-white:#f5f5f7;
+  --xm-flake:rgba(255,255,255,.8); --xm-ink:rgba(255,255,255,.4);
+  --xm-deer:#a1a1a6; --xm-deer-2:#6e6e73; --xm-antler:#d1d1d6; --xm-ginger:#8e8e93;
+  --xm-paper0:#2c2c2e; --xm-paper1:#3a3a3c; --xm-paper2:#1c1c1e;
+  --xm-lid0:#636366; --xm-lid1:#8e8e93;
+  --xm-wire:rgba(255,255,255,.26); --xm-thread:rgba(255,255,255,.34);
+  --xm-glow:rgba(255,255,255,.8); --xm-glow-soft:rgba(255,255,255,.35);
+  --xm-box:#d1d1d6; --xm-box-lid:#fff; --xm-box-rib:#636366;
+}
+html:root[data-season="christmas"][data-theme="light"]{
+  --xm-red:#1c1c1e; --xm-red-2:#48484a;
+  --xm-green:#8e8e93; --xm-green-2:#636366;
+  --xm-gold:#3a3a3c; --xm-white:#fff;
+  --xm-flake:rgba(60,60,67,.32); --xm-ink:rgba(60,60,67,.35);
+  --xm-deer:#8e8e93; --xm-deer-2:#636366; --xm-antler:#48484a; --xm-ginger:#8e8e93;
+  --xm-paper0:#3a3a3c; --xm-paper1:#48484a; --xm-paper2:#1c1c1e;
+  --xm-lid0:#636366; --xm-lid1:#8e8e93;
+  --xm-wire:rgba(0,0,0,.22); --xm-thread:rgba(0,0,0,.28);
+  --xm-glow:rgba(0,0,0,.28); --xm-glow-soft:rgba(0,0,0,.12);
+  --xm-box:#3a3a3c; --xm-box-lid:#1c1c1e; --xm-box-rib:#c7c7cc;
+}
+
+/* String lights: frosted white bulbs, two brightnesses, a cool halo. */
+html .xm-b0,html .xm-b2{--c:#fff}
+html .xm-b1{--c:#c7c7cc}
+html .xm-b3{--c:#8e8e93}
+html:root[data-theme="light"] .xm-b0,html:root[data-theme="light"] .xm-b2{--c:#1c1c1e}
+html:root[data-theme="light"] .xm-b1{--c:#636366}
+html:root[data-theme="light"] .xm-b3{--c:#aeaeb2}
+html .xm-bulb{box-shadow:0 0 7px 1px var(--xm-glow-soft),0 0 2px var(--c)}
+html .xm-lights::after{background:radial-gradient(50% 100% at 50% 0%,rgba(255,255,255,.09),transparent 70%)}
+html:root[data-theme="light"] .xm-lights::after{display:none}
+
+/* The corner vignette becomes frost: no red, no pine, just a cold breath of white. */
+html:root[data-season="christmas"][data-xm-tint] body::after{
+  z-index:-1;
+  background:
+    radial-gradient(70% 30% at 50% 0%,rgba(255,255,255,.07),transparent 72%),
+    radial-gradient(circle at 0% 22%,var(--glow),transparent 46%),
+    radial-gradient(circle at 100% 74%,var(--glow),transparent 44%);
+}
+html:root[data-season="christmas"][data-theme="light"][data-xm-tint] body::after{opacity:1}
+
+/* Snow on the cards: thinner and softer, so it reads as frost on glass. */
+html:root[data-season="christmas"][data-xm-caps] .card::before{opacity:.9;filter:none}
+html:root[data-season="christmas"][data-theme="light"][data-xm-caps] .card::before{opacity:.9;filter:none}
+
+/* The Advent card: clear glass with a frosted sheen instead of red and green. */
+html .card.xm-advent{
+  background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.02) 55%,rgba(255,255,255,.06)),var(--pane);
+}
+html:root[data-theme="light"] .card.xm-advent{
+  background:linear-gradient(135deg,rgba(0,0,0,.05),rgba(0,0,0,0) 55%,rgba(0,0,0,.03)),var(--pane);
+}
+html .xm-advent-i{background:var(--chip)}
+html .xm-advent-i .icn{color:var(--label)}
+html .xm-dots i{background:var(--chip)}
+html .xm-dots i.on{background:var(--label-3, rgba(235,235,245,.45))}
+html .xm-dots i.now{background:var(--label);box-shadow:0 0 6px var(--xm-glow)}
+html .xm-dots i.lit{background:var(--label);box-shadow:0 0 5px var(--xm-glow-soft)}
+
+/* The calendar: graphite doors, today ringed in light. */
+html .xm-door.xm-ready .xm-flap{box-shadow:inset 0 0 0 1.5px var(--xm-gold),0 1px 2px rgba(0,0,0,.25)}
+html .xm-door.xm-today .xm-flap{box-shadow:inset 0 0 0 2px var(--xm-gold),0 0 12px 2px var(--xm-glow-soft);animation:none}
+html .xm-done{box-shadow:0 0 6px 1px var(--xm-glow-soft)}
+html .xm-bigdoor-in .icn{filter:drop-shadow(0 0 10px var(--xm-glow-soft))}
+html .xm-ring-fg{stroke:var(--label)}
+html .xm-gift-i{color:var(--label)}
+html .xm-badge{background:var(--chip)}
+html .xm-litline.xm-on .xm-litball{box-shadow:0 0 6px 1px var(--xm-glow-soft)}
+
+/* Holly, baubles, trees and presents in silver. */
+html .xm-holly .xm-berry{fill:var(--xm-red)}
+html .xm-baublesvg .xm-cap{fill:#8e8e93}
+html .xm-bp2,html .xm-decotree .xm-b3,html .xm-housesvg .xm-g3{fill:#aeaeb2}
+html .xm-ball.xm-lit{filter:drop-shadow(0 0 2.4px var(--xm-glow))}
+html .xm-star.xm-lit{filter:drop-shadow(0 0 3px var(--xm-glow))}
+html .xm-trunk,html .xm-decotree .xm-trunk,html .xm-snowmansvg .xm-arm{fill:#636366;stroke:#636366}
+html .xm-snowmansvg .xm-arm{fill:none}
+html .xm-presentsvg .xm-box,html .xm-presentsvg.xm-p1 .xm-box,html .xm-presentsvg.xm-p2 .xm-box{fill:var(--xm-box)}
+html .xm-presentsvg .xm-lid,html .xm-presentsvg.xm-p1 .xm-lid,html .xm-presentsvg.xm-p2 .xm-lid{fill:var(--xm-box-lid)}
+html .xm-presentsvg .xm-ribbon,html .xm-presentsvg .xm-bow,
+html .xm-presentsvg.xm-p1 .xm-ribbon,html .xm-presentsvg.xm-p1 .xm-bow,
+html .xm-presentsvg.xm-p2 .xm-ribbon,html .xm-presentsvg.xm-p2 .xm-bow{fill:var(--xm-box-rib)}
+html .xm-snowmansvg .xm-carrot{fill:#aeaeb2}
+html .xm-housesvg .xm-roof{fill:#48484a}
+html .xm-housesvg .xm-door{fill:#2c2c2e}
+html .xm-reststar svg{filter:drop-shadow(0 0 3px var(--xm-glow))}
+
+/* The sleigh team and Rudolph, in pencil greys. His nose still glows, white. */
+html .xm-teamsvg .xm-mitt,html .xm-teamsvg .xm-gift-a{fill:#636366}
+html .xm-teamsvg .xm-face{fill:#d1d1d6}
+html .xm-teamsvg .xm-sack{fill:#6e6e73}
+html .xm-teamsvg .xm-snout,html .xm-r-eye{fill:#1c1c1e}
+html .xm-teamsvg .xm-rudolph{fill:#fff;filter:drop-shadow(0 0 3px var(--xm-glow))}
+html .xm-nose i{background:#fff;box-shadow:0 0 6px 2px var(--xm-glow-soft);animation:xm-nosepeek .8s cubic-bezier(.3,1.5,.5,1) 1.2s both}
+html:root[data-theme="light"] .xm-nose i{background:#1c1c1e}
+
+/* Confetti and set sparks: white and two silvers. */
+html .xm-c0,html .xm-setspark .xm-sp0{background:#fff}
+html .xm-c1{background:#d1d1d6}
+html .xm-c2,html .xm-setspark .xm-sp2{background:#8e8e93}
+html .xm-c3{background:#c7c7cc}
+html:root[data-theme="light"] .xm-c0,html:root[data-theme="light"] .xm-setspark .xm-sp0{background:#1c1c1e}
+html:root[data-theme="light"] .xm-setspark .xm-sp1{background:#8e8e93}
+html .xm-hatsvg .xm-red{fill:#8e8e93}
+html:root[data-theme="light"] .xm-hatsvg .xm-red{fill:#3a3a3c}
+html:root[data-theme="light"] .xm-door.xm-ready .xm-flap{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85),0 1px 2px rgba(0,0,0,.2)}
+html:root[data-theme="light"] .xm-door.xm-today .xm-flap{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #1c1c1e,0 4px 12px rgba(0,0,0,.25)}
+
+/* ------------------------------------------------- status bar edge ---- */
+/* No solid band behind the clock and battery: a native scroll edge instead. What scrolls up
+   passes under the status bar softly blurred and faded, as in Apple's own apps, and at rest the
+   area shows the same ground as the rest of the screen. */
+body::before{
+  height:calc(var(--sat) + 22px);
+  background:linear-gradient(to bottom,rgba(0,0,0,.78) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,0) 100%);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+:root[data-theme="light"] body::before{
+  background:linear-gradient(to bottom,rgba(255,255,255,.82) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 100%);
+}
+/* A soft light at the top, so the status bar area is not a flat black slab. */
+body::after{
+  background:
+    radial-gradient(120% 22% at 50% 0%,var(--glow),transparent 70%),
+    radial-gradient(circle at 0% 22%,var(--glow),transparent 46%),
+    radial-gradient(circle at 100% 74%,var(--glow),transparent 44%);
+}
+html:root[data-season="christmas"][data-xm-tint] body::after{
+  background:
+    radial-gradient(120% 22% at 50% 0%,var(--glow),transparent 70%),
+    radial-gradient(circle at 0% 22%,var(--glow),transparent 46%),
+    radial-gradient(circle at 100% 74%,var(--glow),transparent 44%);
+}
+/* Pinned headers: no band at all. The Stats index is just its segmented control, floating as a
+   glass pill over the content (one small blurred surface instead of a full-width one); the
+   workout header keeps a soft fade with no blur, which costs nothing per scroll frame. */
+html .stats-index{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:8px;padding-bottom:8px}
+html .stats-index .seg{
+  background:var(--glass-strong,var(--glass));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 0 0 var(--hair) var(--glass-rim),0 8px 24px rgba(0,0,0,.35);
+}
+:root[data-theme="light"] .stats-index .seg{box-shadow:inset 0 0 0 var(--hair) var(--glass-rim),0 8px 24px rgba(0,0,0,.08)}
+html .whdr.stick{
+  background:linear-gradient(to bottom,var(--bg) 0%,transparent 100%);
+  background:linear-gradient(to bottom,var(--bg) 0%,color-mix(in srgb,var(--bg) 82%,transparent) 70%,transparent 100%);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+
+/* ------------------------------------------------ first-run screens ---- */
+/* The logo in black and white like the rest of the app, the language chip pinned top right
+   again (a .btn rule later in the cascade had pulled it back into the flow, over the logo). */
+.brand-lockup-mark{fill:var(--label)}
+.brand-lockup-gym{color:var(--label)}
+.brand-lockup-open{color:var(--label-2)}
+svg[viewBox="80 169 352 174"][fill="#a3e635"]{fill:var(--label)}
+html .btn.lang-chip{position:fixed;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:inset 0 0 0 var(--hair) var(--glass-rim)}
+
+/* ---------------------------------------------- system colour tints ---- */
+/* Setup screens (Coach providers, permissions, integrations) tint their icons with Apple's
+   system colours. In Mono Glass they are all ink; red stays only for delete and errors. */
+:root:not([data-theme="light"]){
+  --blue:#fff !important; --indigo:#e5e5ea !important; --teal:#d1d1d6 !important; --purple:#e5e5ea !important;
+  --pink:#d1d1d6 !important; --mint:#d1d1d6 !important; --yellow:#f2f2f7 !important; --brown:#aeaeb2 !important;
+}
+:root[data-theme="light"]{
+  --blue:#000 !important; --indigo:#1c1c1e !important; --teal:#3a3a3c !important; --purple:#1c1c1e !important;
+  --pink:#3a3a3c !important; --mint:#3a3a3c !important; --yellow:#1c1c1e !important; --brown:#48484a !important;
+}
+
+/* =================================================================== motion ====
+   iOS-style movement on top of the app's own press and page transitions. Springs, not
+   linear fades; every one is off under Reduce Motion (index.css turns all animation off). */
+:root{
+  --spring:cubic-bezier(.34,1.42,.44,1);
+  --spring-soft:cubic-bezier(.22,1.18,.36,1);
+}
+
+/* A screen's cards rise in one after another, the way a native list settles. */
+@keyframes og-rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+#app > .page.vfade > .page-in > .narrow > *{animation:og-rise .5s var(--spring-soft) both}
+#app > .page.vfade > .page-in > .narrow > :nth-child(2){animation-delay:.04s}
+#app > .page.vfade > .page-in > .narrow > :nth-child(3){animation-delay:.08s}
+#app > .page.vfade > .page-in > .narrow > :nth-child(4){animation-delay:.12s}
+#app > .page.vfade > .page-in > .narrow > :nth-child(5){animation-delay:.16s}
+#app > .page.vfade > .page-in > .narrow > :nth-child(6){animation-delay:.2s}
+#app > .page.vfade > .page-in > .narrow > :nth-child(7){animation-delay:.24s}
+#app > .page.vfade > .page-in > .narrow > :nth-child(n+8){animation-delay:.28s}
+/* Rows of a grouped list follow their card in, a beat apart. */
+@keyframes og-row{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app > .page.vfade .list > .item:nth-child(-n+12){animation:og-row .42s var(--ease) both}
+#app > .page.vfade .list > .item:nth-child(2){animation-delay:.05s}
+#app > .page.vfade .list > .item:nth-child(3){animation-delay:.08s}
+#app > .page.vfade .list > .item:nth-child(4){animation-delay:.11s}
+#app > .page.vfade .list > .item:nth-child(5){animation-delay:.14s}
+#app > .page.vfade .list > .item:nth-child(6){animation-delay:.17s}
+#app > .page.vfade .list > .item:nth-child(n+7){animation-delay:.2s}
+
+/* The tab bar: the selected pill springs into place and its icon gives a little hop. */
+@keyframes og-pill{from{transform:scale(.82);opacity:.4}to{transform:none;opacity:1}}
+@keyframes og-hop{0%{transform:none}35%{transform:translateY(-3px) scale(1.12)}70%{transform:translateY(.5px) scale(.97)}100%{transform:none}}
+#tabbar button.on{animation:og-pill .45s var(--spring)}
+#tabbar button.on .icn{animation:og-hop .5s var(--spring-soft)}
+#tabbar button:not(.start){transition:background-color .25s var(--ease),color .25s var(--ease),transform .2s var(--spring)}
+#tabbar button:not(.start):active{transform:scale(.92)}
+/* The tab bar itself floats up once when the app opens. */
+@keyframes og-dock{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:999px){#tabbar{animation:og-dock .6s var(--spring-soft) .1s both}}
+
+/* The start button breathes while a workout is running. */
+/* A ring that scales and fades: transform and opacity only, so the GPU does it without repaints. */
+@keyframes og-breathe{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.45);opacity:0}}
+#tabbar button.start.rec .cir{position:relative}
+#tabbar button.start.rec .cir::after{content:'';position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 1.5px var(--label);animation:og-breathe 2.4s ease-out infinite;will-change:transform,opacity}
+#tabbar button.start .cir{transition:transform .25s var(--spring)}
+#tabbar button.start:active .cir{transform:scale(.9)}
+
+/* A ticked set: the check pops. */
+@keyframes og-pop{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:none}}
+.chk.on,.ck.on{animation:og-pop .42s var(--spring)}
+
+/* Toasts spring up from the tab bar instead of sliding linearly. */
+#toast{transform:translateX(-50%) translateY(18px) scale(.94);transition:opacity .22s var(--ease),transform .5s var(--spring)}
+#toast.show{transform:translateX(-50%) translateY(0) scale(1)}
+
+/* Toggles and segmented controls move on a spring too. */
+.sw i,.switch i,.toggle i,.sw::after,.switch::after{transition:transform .35s var(--spring),background-color .25s var(--ease)}
+.seg button{transition:background-color .25s var(--ease),color .25s var(--ease),transform .2s var(--spring),box-shadow .25s var(--ease)}
+
+/* Lists: a tapped row dims briefly, as iOS rows do. */
+.lrow:active,.list>.item:active{background-color:rgba(255,255,255,.06)}
+:root[data-theme="light"] .lrow:active,:root[data-theme="light"] .list>.item:active{background-color:rgba(0,0,0,.05)}
+
+@media (prefers-reduced-motion: reduce){
+  #app > .page.vfade > .page-in > .narrow > *,#app > .page.vfade .list > .item,
+  #tabbar,#tabbar button.on,#tabbar button.on .icn,#tabbar button.start.rec .cir,#tabbar button.start.rec .cir::after,
+  .chk.on,.ck.on{animation:none !important}
+}
+
+/* ------------------------------------------------- pull to refresh ---- */
+/* The rubber band back: iOS bounces the page at its ends again (index.css had switched it off),
+   and a pull from the top refreshes (components/PullToRefresh.tsx). */
+html,body{overscroll-behavior-y:auto}
+.ptr{
+  position:fixed;left:50%;top:calc(var(--sat) + 8px);z-index:35;width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;pointer-events:none;opacity:0;
+  background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 0 0 var(--hair) var(--glass-rim),inset 0 1px 0 var(--glass-hi),var(--glass-shadow);
+  transition:opacity .2s var(--ease);
+}
+.ptr-busy,.ptr:not(.ptr-on){transition:transform .5s var(--spring),opacity .25s var(--ease)}
+.ptr-track{stroke:var(--label);opacity:.16}
+.ptr-fill{stroke:var(--label);transition:stroke-dashoffset .08s linear}
+.ptr-ready{box-shadow:inset 0 0 0 var(--hair) var(--glass-rim),inset 0 1px 0 var(--glass-hi),var(--glass-shadow),0 0 18px rgba(255,255,255,.18)}
+@keyframes ptr-spin{to{transform:rotate(360deg)}}
+.ptr-busy svg{animation:ptr-spin .8s linear infinite}
+@media (prefers-reduced-motion: reduce){.ptr-busy svg{animation:none}}
+.brand-word{color:var(--label);font-weight:800;letter-spacing:-.045em}
+
+/* -------------------------------------------------------- motion, part two ---- */
+@keyframes og-fade{from{opacity:0}to{opacity:1}}
+@keyframes og-sheet-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* The dimmed page behind a sheet fades in, and blurs a little more, for depth. */
+.mback{background:rgba(0,0,0,.55);animation:og-fade .32s var(--ease) both}
+:root[data-theme="light"] .mback{background:rgba(0,0,0,.22)}
+/* A sheet's contents settle in a beat after the sheet itself. */
+.sheet > :not(.grab){animation:og-sheet-in .42s var(--spring-soft) both}
+.sheet > :nth-child(2){animation-delay:.05s}
+.sheet > :nth-child(3){animation-delay:.08s}
+.sheet > :nth-child(4){animation-delay:.11s}
+.sheet > :nth-child(5){animation-delay:.14s}
+.sheet > :nth-child(n+6){animation-delay:.17s}
+/* A pressed row's chevron leans the way it is about to go. */
+.chev{transition:transform .3s var(--spring)}
+.item:active .chev,.lrow:active .chev,.card.tappable:active .chev{transform:translateX(3px)}
+[dir="rtl"] .item:active .chev,[dir="rtl"] .lrow:active .chev{transform:translateX(-3px)}
+/* Primary buttons brighten under the finger, the way a lit glass key does. */
+.btn.primary{transition:transform .25s var(--spring),filter .2s var(--ease),box-shadow .25s var(--ease)}
+.btn.primary:active{filter:brightness(.88)}
+/* Icon chips in rows pop in with their row. */
+@keyframes og-chip{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+#app > .page.vfade .list > .item:nth-child(-n+12) .lrow-i{animation:og-chip .45s var(--spring) .08s both}
+@media (prefers-reduced-motion: reduce){
+  .mback,.sheet > :not(.grab),#app > .page.vfade .list > .item .lrow-i,#app > .page.vfade .item > .lrow-i{animation:none !important}
+}
+
+/* ------------------------------------------- scroll-in, on the compositor ---- */
+/* Cards ease up into place as they scroll into view. Scroll-driven, so the browser runs it with
+   no JavaScript and no repaint; where it is not supported nothing happens. */
+@supports (animation-timeline: view()){
+  @keyframes og-in-view{from{opacity:.25;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+  #app > .page .card{animation:og-in-view linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+  @media (prefers-reduced-motion: reduce){#app > .page .card{animation:none}}
+}
+
+/* ================================================= no colour left behind ====
+   The last old-theme colours: the streak card (flame, freezes, medals, the party banner), the
+   accent picker that no longer does anything, the fatigue heat, the gingerbread icing and the
+   rainbow "custom colour" wheels. All ink and greys now; red is left only for delete and errors.
+   !important where the value is also written at runtime (lib/streak-icons.js puts a custom
+   flame's tints in a <style> of its own). */
+:root{
+  --streak-ink:var(--label) !important; --win-ink:var(--label) !important;
+  --frost:var(--label) !important; --frost-soft:rgba(255,255,255,.12) !important;
+  --flame-soft:rgba(255,255,255,.08) !important; --flame-glow:rgba(255,255,255,.22) !important;
+  --gold-ink:var(--label) !important; --teal-ink:var(--label) !important; --blue-ink:var(--label) !important;
+}
+:root[data-theme="light"]{
+  --streak-ink:#000 !important; --win-ink:#000 !important;
+  --frost:#000 !important; --frost-soft:rgba(0,0,0,.06) !important;
+  --flame-soft:rgba(0,0,0,.05) !important; --flame-glow:rgba(0,0,0,.14) !important;
+  --gold-ink:#000 !important; --teal-ink:#000 !important; --blue-ink:#000 !important;
+}
+html .dev-sign,html .dev-item,html:root[data-theme="light"] .dev-sign,html:root[data-theme="light"] .dev-item{--lit:var(--label);--warn:var(--label)}
+
+/* The flame: a white flame with a bright core (black in the light theme). */
+html .flame-s1{stop-color:#8e8e93} html .flame-s2{stop-color:#c7c7cc} html .flame-s3{stop-color:#e5e5ea}
+html .flame-s4{stop-color:#f2f2f7} html .flame-s5{stop-color:#fff}
+html:root[data-theme="light"] .flame-s1{stop-color:#000} html:root[data-theme="light"] .flame-s2{stop-color:#1c1c1e}
+html:root[data-theme="light"] .flame-s3{stop-color:#3a3a3c} html:root[data-theme="light"] .flame-s4{stop-color:#8e8e93}
+html:root[data-theme="light"] .flame-s5{stop-color:#e5e5ea}
+html .flame.out .flame-s1,html .flame.out .flame-s2,html .flame.out .flame-s3,html .flame.out .flame-s4,html .flame.out .flame-s5{stop-color:var(--label-3)}
+
+/* Medals: the tiers read as steps of grey, from graphite to bright white. */
+html .medal-bronze .medal-rib{fill:#636366} html .medal-bronze .medal-rib-back{fill:#48484a} html .medal-bronze .medal-disc{fill:#8e8e93} html .medal-bronze .medal-ring{stroke:#c7c7cc} html .medal-bronze .medal-star{fill:#e5e5ea}
+html .medal-silver .medal-rib{fill:#8e8e93} html .medal-silver .medal-rib-back{fill:#636366} html .medal-silver .medal-disc{fill:#aeaeb2} html .medal-silver .medal-ring{stroke:#f2f2f7} html .medal-silver .medal-star{fill:#fff}
+html .medal-gold .medal-rib{fill:#aeaeb2} html .medal-gold .medal-rib-back{fill:#8e8e93} html .medal-gold .medal-disc{fill:#d1d1d6} html .medal-gold .medal-ring{stroke:#fff} html .medal-gold .medal-star{fill:#fff}
+html .medal-platinum .medal-rib{fill:#d1d1d6} html .medal-platinum .medal-rib-back{fill:#aeaeb2} html .medal-platinum .medal-disc{fill:#f2f2f7} html .medal-platinum .medal-ring{stroke:#8e8e93} html .medal-platinum .medal-star{fill:#8e8e93}
+html .medal-legend .medal-rib{fill:#fff} html .medal-legend .medal-rib-back{fill:#d1d1d6} html .medal-legend .medal-disc{fill:#fff} html .medal-legend .medal-ring{stroke:#1c1c1e} html .medal-legend .medal-star{fill:#1c1c1e}
+html:root[data-theme="light"] .medal-gold .medal-disc,html:root[data-theme="light"] .medal-platinum .medal-disc,html:root[data-theme="light"] .medal-legend .medal-disc{stroke:#8e8e93;stroke-width:.8}
+
+/* The party banner under the streak: a frosted strip, not orange or gold. */
+html .streak-party,html .streak-party.gold,html .streak-party.is-week{background:var(--chip)}
+
+/* Fatigue on the body map and the heat grid: light to bright, no traffic lights. */
+html .hm-fatigue .bm-m.l1{fill:var(--acc-line)}
+html .hm-fatigue .hm-c.l2{background:rgba(255,255,255,.3)}
+html .hm-fatigue .hm-c.l3{background:rgba(255,255,255,.6)}
+html .hm-fatigue .hm-c.l4{background:var(--label)}
+html:root[data-theme="light"] .hm-fatigue .hm-c.l2{background:rgba(0,0,0,.22)}
+html:root[data-theme="light"] .hm-fatigue .hm-c.l3{background:rgba(0,0,0,.5)}
+
+/* The accent picker: Mono Glass overrules every accent, so the row of coloured dots goes. */
+.sect-b > .lrow:has(> .swatches){display:none}
+/* A "custom colour" wheel elsewhere is a grey ring, not a rainbow. */
+html .swatch-own.unset{background:radial-gradient(circle,var(--surface) 0 52%,transparent 54%),conic-gradient(#fff,#636366,#fff)}
+html .sharew-dot.is-custom:not([style]){background:conic-gradient(#fff,#636366,#fff)}
+
+/* Emoji (Settings → Icons → Emoji, the emoji picker) lose their colour. */
+.glyph-e,.own-e,.sip-emoji > *{filter:grayscale(1)}
+
+/* Christmas: the gingerbread's icing dots in silver. */
+html .xm-gingersvg .xm-icing-dot{fill:var(--xm-white)}
+html:root[data-theme="light"] .xm-puff{box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+
+/* The catalogue's stills and animations in black and white like everything around them
+   (display only; the files are untouched). Your own photos and videos keep their colour. */
+img.thumb,.exmedia img,.exmedia video,.wthumb img{filter:grayscale(1)}
+
+/* Red as a verdict rather than an error (a weigh-in that moved away from the goal, a "weak" lift on
+   Structural balance) is set inline (sheets.jsx bwDeltaColor, StructuralBalance.jsx): plain ink.
+   An error line carries role="alert" and stays red. */
+[style*="var(--red-ink)"]:not([role="alert"]){color:var(--label) !important}
+
+/* Share and recap cards are drawn on a canvas: this tells lib/card-draw.js monoCards() to draw the
+   logo, the flame and the heart in ink. The "openGym green" presets on the share sheet go. */
+:root{--og-mono:1}
+.sharew-sw:has(> .sharew-dot[style*="163, 230, 53"]){display:none}

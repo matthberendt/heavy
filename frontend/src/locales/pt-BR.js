@@ -4,6 +4,16 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  "Routine from a photo": "Rotina a partir de uma foto",
+  "A photo or screenshot of a workout plan. The Coach’s AI reads it into routines.": "Uma foto ou print de um plano de treino. A IA do Coach transforma em rotinas.",
+  "Reading a photo needs the Coach set up with an AI provider. Google Gemini has a free key.": "Para ler uma foto, o Coach precisa estar configurado com um provedor de IA. O Google Gemini tem uma chave gratuita.",
+  "Set up": "Configurar",
+  "Reading the photo…": "Lendo a foto…",
+  "No exercises found in that photo. Try a sharper one, straight on.": "Nenhum exercício encontrado nessa foto. Tente uma mais nítida, tirada de frente.",
+  "Add your API key in Coach setup first.": "Adicione primeiro sua chave de API na configuração do Coach.",
+  "Couldn’t open that image.": "Não foi possível abrir essa imagem.",
+  "Couldn’t read the photo: {0}": "Não foi possível ler a foto: {0}",
+  "Not in the library, added as your own exercises: {0}": "Não estão na biblioteca, adicionados como exercícios seus: {0}",
   "Have a look": "Dar uma olhada",
   "News about it lands in #announcements on the openGym Discord. Come say hi.": "As novidades chegam no #announcements do Discord do openGym. Passa lá e dá um oi.",
   "Join the Discord": "Entrar no Discord",

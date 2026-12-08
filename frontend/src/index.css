@@ -2208,6 +2208,12 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .prog-strip{width:100%;display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;
   border-radius:12px;background:var(--surface);color:var(--label);text-align:start;font-size:var(--fs-subhead)}
 .prog-strip .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Plan › Routine from a photo: what the AI read, listed in the import sheet before it is added. */
+.photo-plan{display:flex;flex-direction:column;gap:10px;margin:0 0 16px;max-height:44vh;overflow:auto}
+.photo-plan-r{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;background:var(--surface-2)}
+.photo-plan-r .tt{font-weight:650;margin-bottom:2px}
+.photo-plan-r .row{gap:12px}
+.photo-plan-r .row>span:last-child{white-space:nowrap}
 .prog-strip .tag{flex:none}
 .prog-strip svg{flex:none;color:var(--acc-ink)}
 .prog-run{margin-bottom:16px}
